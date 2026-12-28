@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ironline Clash — Phase 1 Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #14181e;
+      color: #f0f3f7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+    #glCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+    .hud-top-left {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      background: rgba(16, 20, 26, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 14px;
+      backdrop-filter: blur(8px);
+      max-width: 340px;
+    }
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ff8a3d;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: #b7c0cc;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .subtitle code {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .hud-top-right {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: rgba(16, 20, 26, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 14px;
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      color: #cfd6e0;
+      line-height: 1.6;
+    }
+    .hud-top-right kbd {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 4px;
+      padding: 0 5px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #fff;
+    }
+    .hud-bottom-right {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: rgba(16, 20, 26, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 18px;
+      backdrop-filter: blur(8px);
+      text-align: right;
+      min-width: 155px;
+    }
+    .speed-num {
+      font-size: 38px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: #fff;
+    }
+    .speed-unit {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #9ba5b4;
+      margin-top: 2px;
+    }
+    .drift-bar-wrap {
+      margin-top: 10px;
+      height: 8px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .drift-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #475262;
+      transition: background 80ms linear;
+    }
+    .drift-label {
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #8f9aab;
+    }
+    .hud-bottom-left {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: rgba(22, 28, 36, 0.78);
+      color: #eef2f6;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: rgba(42, 52, 66, 0.9); }
+    .btn:active { transform: translateY(1px); }
+    .error-banner {
+      display: none;
+      position: fixed;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: #14181e;
+    }
+    @media (max-width: 640px) {
+      .hud-top-right { display: none; }
+      .hud-top-left { max-width: calc(100vw - 32px); }
+      .speed-num { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="glCanvas" tabindex="0"></canvas>
+
+  <div class="hud-top-left">
+    <div class="title">Ironline Clash &mdash; Phase 1</div>
+    <div class="subtitle">
+      Browser WebGL preview matching the graybox arena &amp; drift physics.
+      Unity C# source lives in <code>Assets/Scripts/</code>.
+    </div>
+  </div>
+
+  <div class="hud-top-right">
+    <div><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / Arrows &mdash; Drive</div>
+    <div><kbd>Space</kbd> / <kbd>Shift</kbd> + turn &mdash; Drift</div>
+    <div>Release Drift &mdash; Mini-Turbo Boost</div>
+    <div><kbd>R</kbd> &mdash; Reset to spawn</div>
+  </div>
+
+  <div class="hud-bottom-left">
+    <button class="btn" id="resetBtn" type="button">Reset Kart (R)</button>
+    <a class="btn" style="text-decoration:none" href="https://github.com/crk2006/kart-battle" target="_blank" rel="noopener">View Source on GitHub</a>
+  </div>
+
+  <div class="hud-bottom-right">
+    <div class="speed-num" id="speedValue">0</div>
+    <div class="speed-unit">km / h</div>
+    <div class="drift-bar-wrap"><div class="drift-bar-fill" id="driftBar"></div></div>
+    <div class="drift-label" id="driftLabel">Grip</div>
+  </div>
+
+  <div class="error-banner" id="errorBanner">
+    <div>
+      <h2>WebGL Unavailable</h2>
+      <p style="margin-top:8px;color:#b7c0cc">
+        Your browser could not initialize WebGL. Try enabling hardware acceleration or open the project in Unity.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("glCanvas");
+      const speedEl = document.getElementById("speedValue");
+      const driftBarEl = document.getElementById("driftBar");
+      const driftLabelEl = document.getElementById("driftLabel");
+      const resetBtn = document.getElementById("resetBtn");
+      const errorBanner = document.getElementById("errorBanner");
+
+      const gl = canvas.getContext("webgl", { antialias: true }) || canvas.getContext("experimental-webgl");
+      if (!gl) {
+        errorBanner.style.display = "flex";
+        return;
+      }
+
+      // ---- Shaders (simple directional + hemisphere lighting, zero external deps) ----
+      const vsSource = `
+        attribute vec3 aPosition;
+        attribute vec3 aNormal;
+        uniform mat4 uMVP;
+        uniform mat4 uModel;
+        varying vec3 vNormal;
+        void main() {
+          gl_Position = uMVP * vec4(aPosition, 1.0);
+          mat3 rotScale = mat3(uModel[0].xyz, uModel[1].xyz, uModel[2].xyz);
+          vNormal = normalize(rotScale * aNormal);
+        }
+      `;
+
+      const fsSource = `
+        precision mediump float;
+        uniform vec3 uColor;
+        uniform vec3 uLightDir;
+        uniform float uEmissive;
+        varying vec3 vNormal;
+        void main() {
+          vec3 n = normalize(vNormal);
+          float diff = max(dot(n, normalize(uLightDir)), 0.0);
+          float hemi = 0.5 + 0.5 * n.y;
+          vec3 ambient = mix(vec3(0.24, 0.27, 0.32), vec3(0.50, 0.54, 0.60), hemi);
+          vec3 lit = uColor * (ambient + vec3(0.85, 0.80, 0.72) * diff * 0.72);
+          gl_FragColor = vec4(mix(lit, uColor, uEmissive), 1.0);
+        }
+      `;
+
+      function compileShader(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          throw new Error(gl.getShaderInfoLog(s) || "Shader compile error");
+        }
+        return s;
+      }
+
+      const program = gl.createProgram();
+      gl.attachShader(program, compileShader(gl.VERTEX_SHADER, vsSource));
+      gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, fsSource));
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        throw new Error(gl.getProgramInfoLog(program) || "Program link error");
+      }
+      gl.useProgram(program);
+
+      const locPos = gl.getAttribLocation(program, "aPosition");
+      const locNorm = gl.getAttribLocation(program, "aNormal");
+      const locMVP = gl.getUniformLocation(program, "uMVP");
+      const locModel = gl.getUniformLocation(program, "uModel");
+      const locColor = gl.getUniformLocation(program, "uColor");
+      const locLightDir = gl.getUniformLocation(program, "uLightDir");
+      const locEmissive = gl.getUniformLocation(program, "uEmissive");
+
+      gl.uniform3f(locLightDir, -0.45, 0.82, 0.35);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.clearColor(0.55, 0.64, 0.74, 1.0);
+
+      // ---- Unit cube geometry (24 vertices with flat face normals) ----
+      const cubePositions = new Float32Array([
+        // +Z front
+        -0.5,-0.5, 0.5,  0.5,-0.5, 0.5,  0.5, 0.5, 0.5, -0.5, 0.5, 0.5,
+        // -Z back
+         0.5,-0.5,-0.5, -0.5,-0.5,-0.5, -0.5, 0.5,-0.5,  0.5, 0.5,-0.5,
+        // +Y top
+        -0.5, 0.5, 0.5,  0.5, 0.5, 0.5,  0.5, 0.5,-0.5, -0.5, 0.5,-0.5,
+        // -Y bottom
+        -0.5,-0.5,-0.5,  0.5,-0.5,-0.5,  0.5,-0.5, 0.5, -0.5,-0.5, 0.5,
+        // +X right
+         0.5,-0.5, 0.5,  0.5,-0.5,-0.5,  0.5, 0.5,-0.5,  0.5, 0.5, 0.5,
+        // -X left
+        -0.5,-0.5,-0.5, -0.5,-0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5,-0.5,
+      ]);
+
+      const cubeNormals = new Float32Array([
+        0,0,1, 0,0,1, 0,0,1, 0,0,1,
+        0,0,-1, 0,0,-1, 0,0,-1, 0,0,-1,
+        0,1,0, 0,1,0, 0,1,0, 0,1,0,
+        0,-1,0, 0,-1,0, 0,-1,0, 0,-1,0,
+        1,0,0, 1,0,0, 1,0,0, 1,0,0,
+        -1,0,0, -1,0,0, -1,0,0, -1,0,0,
+      ]);
+
+      const cubeIndices = new Uint16Array([
+         0, 1, 2,  0, 2, 3,
+         4, 5, 6,  4, 6, 7,
+         8, 9,10,  8,10,11,
+        12,13,14, 12,14,15,
+        16,17,18, 16,18,19,
+        20,21,22, 20,22,23,
+      ]);
+
+      const posBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, cubePositions, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(locPos);
+      gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, 0, 0);
+
+      const normBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, cubeNormals, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(locNorm);
+      gl.vertexAttribPointer(locNorm, 3, gl.FLOAT, false, 0, 0);
+
+      const idxBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, cubeIndices, gl.STATIC_DRAW);
+
+      // ---- Minimal column-major 4x4 matrix helpers ----
+      function mat4Identity(out) {
+        out.fill(0);
+        out[0] = out[5] = out[10] = out[15] = 1;
+        return out;
+      }
+
+      function mat4Multiply(out, a, b) {
+        const o = new Float32Array(16);
+        for (let col = 0; col < 4; col++) {
+          for (let row = 0; row < 4; row++) {
+            o[col * 4 + row] =
+              a[0 * 4 + row] * b[col * 4 + 0] +
+              a[1 * 4 + row] * b[col * 4 + 1] +
+              a[2 * 4 + row] * b[col * 4 + 2] +
+              a[3 * 4 + row] * b[col * 4 + 3];
+          }
+        }
+        out.set(o);
+        return out;
+      }
+
+      function mat4Translate(out, x, y, z) {
+        const t = mat4Identity(new Float32Array(16));
+        t[12] = x; t[13] = y; t[14] = z;
+        return mat4Multiply(out, out, t);
+      }
+
+      function mat4Scale(out, x, y, z) {
+        const s = mat4Identity(new Float32Array(16));
+        s[0] = x; s[5] = y; s[10] = z;
+        return mat4Multiply(out, out, s);
+      }
+
+      function mat4RotateX(out, rad) {
+        const c = Math.cos(rad), s = Math.sin(rad);
+        const r = mat4Identity(new Float32Array(16));
+        r[5] = c; r[6] = s; r[9] = -s; r[10] = c;
+        return mat4Multiply(out, out, r);
+      }
+
+      function mat4RotateY(out, rad) {
+        const c = Math.cos(rad), s = Math.sin(rad);
+        const r = mat4Identity(new Float32Array(16));
+        r[0] = c; r[2] = -s; r[8] = s; r[10] = c;
+        return mat4Multiply(out, out, r);
+      }
+
+      function mat4RotateZ(out, rad) {
+        const c = Math.cos(rad), s = Math.sin(rad);
+        const r = mat4Identity(new Float32Array(16));
+        r[0] = c; r[1] = s; r[4] = -s; r[5] = c;
+        return mat4Multiply(out, out, r);
+      }
+
+      function mat4Perspective(out, fovyRad, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovyRad * 0.5);
+        out.fill(0);
+        out[0] = f / aspect;
+        out[5] = f;
+        out[10] = (far + near) / (near - far);
+        out[11] = -1;
+        out[14] = (2 * far * near) / (near - far);
+        return out;
+      }
+
+      function mat4LookAt(out, eye, target, up) {
+        let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+        let zl = Math.hypot(zx, zy, zz) || 1;
+        zx /= zl; zy /= zl; zz /= zl;
+
+        let xx = up[1] * zz - up[2] * zy;
+        let xy = up[2] * zx - up[0] * zz;
+        let xz = up[0] * zy - up[1] * zx;
+        let xl = Math.hypot(xx, xy, xz) || 1;
+        xx /= xl; xy /= xl; xz /= xl;
+
+        const yx = zy * xz - zz * xy;
+        const yy = zz * xx - zx * xz;
+        const yz = zx * xy - zy * xx;
+
+        out[0] = xx; out[4] = xy; out[8]  = xz; out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+        out[1] = yx; out[5] = yy; out[9]  = yz; out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+        out[2] = zx; out[6] = zy; out[10] = zz; out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+        out[3] = 0;  out[7] = 0;  out[11] = 0;  out[15] = 1;
+        return out;
+      }
+
+      const vpMatrix = new Float32Array(16);
+      const mvpMatrix = new Float32Array(16);
+
+      function drawBox(model, color, emissive = 0.0) {
+        mat4Multiply(mvpMatrix, vpMatrix, model);
+        gl.uniformMatrix4fv(locMVP, false, mvpMatrix);
+        gl.uniformMatrix4fv(locModel, false, model);
+        gl.uniform3f(locColor, color[0], color[1], color[2]);
+        gl.uniform1f(locEmissive, emissive);
+        gl.drawElements(gl.TRIANGLES, cubeIndices.length, gl.UNSIGNED_SHORT, 0);
+      }
+
+      function makeBoxMatrix(px, py, pz, sx, sy, sz, rx = 0, ry = 0, rz = 0) {
+        const m = mat4Identity(new Float32Array(16));
+        mat4Translate(m, px, py, pz);
+        if (ry) mat4RotateY(m, ry);
+        if (rx) mat4RotateX(m, rx);
+        if (rz) mat4RotateZ(m, rz);
+        mat4Scale(m, sx, sy, sz);
+        return m;
+      }
+
+      // ---- Arena layout matching Phase1SetupEditor.cs (80x80) ----
+      const COL_FLOOR = [0.28, 0.30, 0.32];
+      const COL_LANE = [0.75, 0.72, 0.58];
+      const COL_WALL = [0.36, 0.38, 0.40];
+      const COL_HAZARD = [0.85, 0.42, 0.12];
+      const COL_COVER = [0.45, 0.48, 0.50];
+      const COL_BODY = [0.82, 0.24, 0.16];
+      const COL_DARK = [0.14, 0.15, 0.17];
+      const COL_WHEEL = [0.08, 0.08, 0.09];
+
+      const arenaBoxes = [];
+      arenaBoxes.push({ m: makeBoxMatrix(0, -0.5, 0, 80, 1, 80), c: COL_FLOOR });
+      for (let i = -30; i <= 30; i += 15) {
+        arenaBoxes.push({ m: makeBoxMatrix(0, 0.01, i, 72, 0.02, 0.35), c: COL_LANE });
+        arenaBoxes.push({ m: makeBoxMatrix(i, 0.01, 0, 0.35, 0.02, 72), c: COL_LANE });
+      }
+      const walls = [
+        [0, 2, 40, 82, 4, 2],
+        [0, 2, -40, 82, 4, 2],
+        [40, 2, 0, 2, 4, 82],
+        [-40, 2, 0, 2, 4, 82],
+      ];
+      for (const [x, y, z, sx, sy, sz] of walls) {
+        arenaBoxes.push({ m: makeBoxMatrix(x, y, z, sx, sy, sz), c: COL_WALL });
+        arenaBoxes.push({ m: makeBoxMatrix(x, 1.2, z, sx + 0.08, 0.4, sz + 0.08), c: COL_HAZARD });
+      }
+
+      const coverBlocks = [
+        { x: 18, z: 18, hx: 4, hz: 4 },
+        { x: -18, z: 18, hx: 4, hz: 4 },
+        { x: 18, z: -18, hx: 4, hz: 4 },
+        { x: -18, z: -18, hx: 4, hz: 4 },
+      ];
+      for (const b of coverBlocks) {
+        arenaBoxes.push({ m: makeBoxMatrix(b.x, 1.5, b.z, b.hx * 2, 3, b.hz * 2), c: COL_COVER });
+      }
+
+      // Central platform + North/South ramps
+      arenaBoxes.push({ m: makeBoxMatrix(0, 0.6, 0, 10, 1.2, 10), c: COL_COVER });
+      const rampRad = (12 * Math.PI) / 180;
+      arenaBoxes.push({ m: makeBoxMatrix(0, 0.35, 7.6, 6, 0.5, 6.2, rampRad, 0, 0), c: COL_HAZARD });
+      arenaBoxes.push({ m: makeBoxMatrix(0, 0.35, -7.6, 6, 0.5, 6.2, -rampRad, 0, 0), c: COL_HAZARD });
+
+      // ---- Input ----
+      const keys = new Set();
+      window.addEventListener("keydown", (e) => {
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+          e.preventDefault();
+        }
+        if (e.code === "KeyR") resetKart();
+        keys.add(e.code);
+      });
+      window.addEventListener("keyup", (e) => keys.delete(e.code));
+      window.addEventListener("blur", () => keys.clear());
+      resetBtn.addEventListener("click", () => { resetKart(); canvas.focus(); });
+
+      // ---- Kart physics matching KartController.cs ----
+      const MAX_SPEED = 24;
+      const MAX_REVERSE = 10;
+      const ACCEL = 32;
+      const BRAKE = 42;
+      const COAST_DECEL = 12;
+      const TURN_RATE = (95 * Math.PI) / 180;
+      const MIN_STEER_SPEED = 4;
+      const NORMAL_GRIP = 9;
+      const MIN_DRIFT_SPEED = 9;
+      const DRIFT_TURN_MULT = 1.25;
+      const DRIFT_GRIP = 2.6;
+      const TIER1_TIME = 0.7;
+      const TIER2_TIME = 1.6;
+      const KART_RADIUS = 1.15;
+      const ARENA_LIMIT = 39 - KART_RADIUS;
+
+      const kart = {
+        x: 0, y: 0, z: -24,
+        vx: 0, vy: 0, vz: 0,
+        yaw: 0, // 0 faces +Z toward center platform
+        throttle: 0,
+        steer: 0,
+        grounded: true,
+        isDrifting: false,
+        driftDir: 0,
+        driftCharge: 0,
+        driftTier: 0,
+        boostTimer: 0,
+        boostBonus: 0,
+        wheelSpin: 0,
+        frontSteerVis: 0,
+        rollVis: 0,
+        pitchVis: 0,
+        driftYawVis: 0,
+      };
+
+      const cam = {
+        x: 0, y: 3.6, z: -31.8,
+        yaw: 0,
+        fov: 62,
+      };
+
+      function resetKart() {
+        kart.x = 0; kart.y = 0; kart.z = -24;
+        kart.vx = 0; kart.vy = 0; kart.vz = 0;
+        kart.yaw = 0;
+        kart.isDrifting = false;
+        kart.driftDir = 0;
+        kart.driftCharge = 0;
+        kart.driftTier = 0;
+        kart.boostTimer = 0;
+        kart.boostBonus = 0;
+        cam.yaw = 0;
+        cam.x = 0; cam.y = 3.6; cam.z = -31.8;
+      }
+
+      function groundHeightAt(x, z) {
+        if (Math.abs(x) <= 5.2 && Math.abs(z) <= 5.2) return 1.2;
+        if (Math.abs(x) <= 3.2 && z > 5.0 && z <= 10.6) {
+          return Math.max(0, 1.2 * (1 - (z - 5.0) / 5.6));
+        }
+        if (Math.abs(x) <= 3.2 && z < -5.0 && z >= -10.6) {
+          return Math.max(0, 1.2 * (1 - (-z - 5.0) / 5.6));
+        }
+        return 0;
+      }
+
+      function clampAngleDiff(a, b) {
+        let d = b - a;
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        return d;
+      }
+
+      function resolveBoxCollision(cx, cz, hx, hz) {
+        const closestX = Math.max(cx - hx, Math.min(kart.x, cx + hx));
+        const closestZ = Math.max(cz - hz, Math.min(kart.z, cz + hz));
+        const dx = kart.x - closestX;
+        const dz = kart.z - closestZ;
+        const distSq = dx * dx + dz * dz;
+        if (distSq < KART_RADIUS * KART_RADIUS) {
+          const dist = Math.sqrt(distSq) || 0.001;
+          const nx = dx / dist;
+          const nz = dz / dist;
+          const overlap = KART_RADIUS - dist;
+          kart.x += nx * overlap;
+          kart.z += nz * overlap;
+          const vn = kart.vx * nx + kart.vz * nz;
+          if (vn < 0) {
+            kart.vx -= nx * vn;
+            kart.vz -= nz * vn;
+          }
+        }
+      }
+
+      function stepPhysics(dt) {
+        const up = keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0;
+        const down = keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0;
+        const left = keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0;
+        const right = keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0;
+        const driftHeld = keys.has("Space") || keys.has("ShiftLeft") || keys.has("ShiftRight");
+
+        kart.throttle = up - down;
+        // Positive yaw turns RIGHT (+X when facing +Z)
+        kart.steer = right - left;
+
+        if (kart.boostTimer > 0) {
+          kart.boostTimer = Math.max(0, kart.boostTimer - dt);
+          if (kart.boostTimer === 0) kart.boostBonus = 0;
+        }
+
+        const fx = Math.sin(kart.yaw);
+        const fz = Math.cos(kart.yaw);
+        // Right-handed basis when facing +Z with +Y up: screen RIGHT is (-cos, 0, sin)
+        const rx = -Math.cos(kart.yaw);
+        const rz = Math.sin(kart.yaw);
+
+        let forwardSpeed = kart.vx * fx + kart.vz * fz;
+        let lateralSpeed = kart.vx * rx + kart.vz * rz;
+
+        // Drift state
+        const canDrift = kart.grounded && driftHeld && forwardSpeed > MIN_DRIFT_SPEED;
+        if (!kart.isDrifting) {
+          if (canDrift && Math.abs(kart.steer) > 0.1) {
+            kart.isDrifting = true;
+            kart.driftDir = Math.sign(kart.steer);
+            kart.driftCharge = 0;
+            kart.driftTier = 0;
+          }
+        } else if (canDrift) {
+          const into = Math.max(0, Math.min(1, 0.5 + 0.5 * kart.steer * kart.driftDir));
+          kart.driftCharge += dt * (0.65 + 0.7 * into);
+          kart.driftTier = kart.driftCharge >= TIER2_TIME ? 2 : (kart.driftCharge >= TIER1_TIME ? 1 : 0);
+        } else {
+          if (kart.driftTier === 2) {
+            kart.boostBonus = 11;
+            kart.boostTimer = 1.0;
+            forwardSpeed = Math.max(forwardSpeed, MAX_SPEED * 0.75) + 5.5;
+          } else if (kart.driftTier === 1) {
+            kart.boostBonus = 6;
+            kart.boostTimer = 0.6;
+            forwardSpeed = Math.max(forwardSpeed, MAX_SPEED * 0.75) + 3.0;
+          }
+          kart.isDrifting = false;
+          kart.driftDir = 0;
+          kart.driftCharge = 0;
+          kart.driftTier = 0;
+        }
+
+        // Steering (decreasing yaw turns RIGHT toward screen -X when facing +Z)
+        const speedFactor = Math.min(1, Math.abs(forwardSpeed) / MIN_STEER_SPEED);
+        if (speedFactor > 0.01) {
+          if (kart.isDrifting) {
+            const blended = Math.max(-1.2, Math.min(1.2, kart.driftDir * 0.65 + kart.steer * 0.55));
+            kart.yaw -= blended * TURN_RATE * DRIFT_TURN_MULT * speedFactor * dt;
+          } else {
+            const dirSign = forwardSpeed < -0.1 ? -1 : 1;
+            kart.yaw -= kart.steer * TURN_RATE * speedFactor * dirSign * dt;
+          }
+        }
+
+        // Recompute basis after yaw update
+        const nfx = Math.sin(kart.yaw);
+        const nfz = Math.cos(kart.yaw);
+        const nrx = -Math.cos(kart.yaw);
+        const nrz = Math.sin(kart.yaw);
+
+        // Drive & grip when grounded
+        if (kart.grounded) {
+          const isBoosting = kart.boostTimer > 0;
+          const maxF = MAX_SPEED + kart.boostBonus;
+          if (kart.throttle > 0.01 || isBoosting) {
+            const t = isBoosting ? Math.max(kart.throttle, 1) : kart.throttle;
+            const a = isBoosting ? ACCEL * 1.45 : ACCEL;
+            forwardSpeed += a * t * dt;
+          } else if (kart.throttle < -0.01) {
+            const f = forwardSpeed > 1 ? BRAKE : ACCEL * 0.7;
+            forwardSpeed += f * kart.throttle * dt;
+          } else {
+            if (Math.abs(forwardSpeed) <= COAST_DECEL * dt) forwardSpeed = 0;
+            else forwardSpeed -= Math.sign(forwardSpeed) * COAST_DECEL * dt;
+          }
+
+          if (forwardSpeed > maxF) {
+            forwardSpeed = Math.max(maxF, forwardSpeed - 18 * dt);
+          }
+          if (forwardSpeed < -MAX_REVERSE) forwardSpeed = -MAX_REVERSE;
+
+          const grip = kart.isDrifting ? DRIFT_GRIP : NORMAL_GRIP;
+          lateralSpeed *= Math.max(0, 1 - grip * dt);
+
+          kart.vx = nfx * forwardSpeed + nrx * lateralSpeed;
+          kart.vz = nfz * forwardSpeed + nrz * lateralSpeed;
+        }
+
+        kart.x += kart.vx * dt;
+        kart.z += kart.vz * dt;
+
+        // Vertical ground / ramp / jump physics
+        const targetGround = groundHeightAt(kart.x, kart.z);
+        if (kart.y <= targetGround + 0.05 && kart.vy <= 0.1) {
+          if (targetGround < kart.y - 0.18 && Math.hypot(kart.vx, kart.vz) > 8) {
+            kart.grounded = false;
+            kart.vy = -1.5;
+          } else {
+            kart.y = targetGround;
+            kart.vy = 0;
+            kart.grounded = true;
+          }
+        } else {
+          kart.grounded = false;
+          kart.vy -= 26 * dt;
+          kart.y += kart.vy * dt;
+          if (kart.y <= targetGround) {
+            kart.y = targetGround;
+            kart.vy = 0;
+            kart.grounded = true;
+          }
+        }
+
+        // Perimeter walls (slide cleanly)
+        if (kart.x > ARENA_LIMIT) { kart.x = ARENA_LIMIT; if (kart.vx > 0) kart.vx = 0; }
+        if (kart.x < -ARENA_LIMIT) { kart.x = -ARENA_LIMIT; if (kart.vx < 0) kart.vx = 0; }
+        if (kart.z > ARENA_LIMIT) { kart.z = ARENA_LIMIT; if (kart.vz > 0) kart.vz = 0; }
+        if (kart.z < -ARENA_LIMIT) { kart.z = -ARENA_LIMIT; if (kart.vz < 0) kart.vz = 0; }
+
+        // Cover blocks
+        for (const b of coverBlocks) {
+          resolveBoxCollision(b.x, b.z, b.hx, b.hz);
+        }
+
+        // Visual feedback smoothing
+        kart.wheelSpin += (forwardSpeed / (2 * Math.PI * 0.35)) * Math.PI * 2 * dt;
+        kart.frontSteerVis += (kart.steer * 0.48 - kart.frontSteerVis) * Math.min(1, 10 * dt);
+        const normSpeed = Math.min(1, Math.abs(forwardSpeed) / MAX_SPEED);
+        kart.rollVis += (-kart.steer * 0.10 * normSpeed - kart.rollVis) * Math.min(1, 10 * dt);
+        kart.pitchVis += (-kart.throttle * 0.06 - kart.pitchVis) * Math.min(1, 10 * dt);
+        const targetDriftYaw = kart.isDrifting ? kart.driftDir * 0.18 : 0;
+        kart.driftYawVis += (targetDriftYaw - kart.driftYawVis) * Math.min(1, 10 * dt);
+
+        // Smooth follow camera
+        cam.yaw += clampAngleDiff(cam.yaw, kart.yaw) * Math.min(1, 8 * dt);
+        let desiredDist = 7.8;
+        const backX = -Math.sin(cam.yaw);
+        const backZ = -Math.cos(cam.yaw);
+        // Pull camera inside perimeter walls
+        for (let d = 2.0; d <= desiredDist; d += 0.4) {
+          const tx = kart.x + backX * d;
+          const tz = kart.z + backZ * d;
+          if (Math.abs(tx) > 38.2 || Math.abs(tz) > 38.2) {
+            desiredDist = Math.max(2.0, d - 0.5);
+            break;
+          }
+        }
+        const desiredCamX = kart.x + backX * desiredDist;
+        const desiredCamY = kart.y + 3.6;
+        const desiredCamZ = kart.z + backZ * desiredDist;
+        const followLerp = Math.min(1, 11 * dt);
+        cam.x += (desiredCamX - cam.x) * followLerp;
+        cam.y += (desiredCamY - cam.y) * followLerp;
+        cam.z += (desiredCamZ - cam.z) * followLerp;
+
+        const targetFov = kart.boostTimer > 0 ? 78 : 62 + 8 * normSpeed;
+        cam.fov += (targetFov - cam.fov) * Math.min(1, 6 * dt);
+
+        // Update minimal HUD
+        const kmh = Math.round(Math.hypot(kart.vx, kart.vz) * 3.6);
+        speedEl.textContent = String(kmh);
+        if (kart.boostTimer > 0) {
+          driftBarEl.style.width = "100%";
+          driftBarEl.style.background = "#26e6ff";
+          driftLabelEl.textContent = "Boost!";
+          driftLabelEl.style.color = "#26e6ff";
+        } else if (kart.isDrifting) {
+          const pct = Math.min(100, (kart.driftCharge / TIER2_TIME) * 100);
+          driftBarEl.style.width = `${pct.toFixed(0)}%`;
+          if (kart.driftTier === 2) {
+            driftBarEl.style.background = "#ff660d";
+            driftLabelEl.textContent = "Drift Tier 2";
+            driftLabelEl.style.color = "#ff8533";
+          } else if (kart.driftTier === 1) {
+            driftBarEl.style.background = "#ffd91a";
+            driftLabelEl.textContent = "Drift Tier 1";
+            driftLabelEl.style.color = "#ffd91a";
+          } else {
+            driftBarEl.style.background = "#90a0b5";
+            driftLabelEl.textContent = "Drifting...";
+            driftLabelEl.style.color = "#c3cddb";
+          }
+        } else {
+          driftBarEl.style.width = "0%";
+          driftBarEl.style.background = "#475262";
+          driftLabelEl.textContent = kart.grounded ? "Grip" : "Airborne";
+          driftLabelEl.style.color = "#8f9aab";
+        }
+      }
+
+      function renderKart() {
+        const root = mat4Identity(new Float32Array(16));
+        mat4Translate(root, kart.x, kart.y, kart.z);
+        mat4RotateY(root, kart.yaw);
+
+        const body = new Float32Array(root);
+        mat4RotateY(body, -kart.driftYawVis);
+        mat4RotateX(body, kart.pitchVis);
+        mat4RotateZ(body, kart.rollVis);
+
+        function drawLocal(base, px, py, pz, sx, sy, sz, rx = 0, ry = 0, rz = 0, col = COL_DARK, emissive = 0) {
+          const m = new Float32Array(base);
+          mat4Translate(m, px, py, pz);
+          if (ry) mat4RotateY(m, ry);
+          if (rx) mat4RotateX(m, rx);
+          if (rz) mat4RotateZ(m, rz);
+          mat4Scale(m, sx, sy, sz);
+          drawBox(m, col, emissive);
+        }
+
+        // Chassis & details
+        drawLocal(body, 0, 0.45, 0, 1.45, 0.42, 2.45, 0, 0, 0, COL_BODY);
+        drawLocal(body, 0, 0.38, 1.32, 1.1, 0.24, 0.5, 0, 0, 0, COL_DARK);
+        drawLocal(body, 0, 0.80, -0.35, 0.75, 0.55, 0.35, 0, 0, 0, COL_DARK);
+        drawLocal(body, 0, 1.05, -1.18, 1.4, 0.12, 0.35, 0, 0, 0, COL_DARK);
+        drawLocal(body, -0.45, 0.82, -1.15, 0.1, 0.4, 0.12, 0, 0, 0, COL_DARK);
+        drawLocal(body, 0.45, 0.82, -1.15, 0.1, 0.4, 0.12, 0, 0, 0, COL_DARK);
+
+        // Rear drift indicator strips
+        let stripColor = [0.22, 0.24, 0.28];
+        let stripEmissive = 0.0;
+        if (kart.boostTimer > 0) { stripColor = [0.15, 0.90, 1.0]; stripEmissive = 0.9; }
+        else if (kart.driftTier === 2) { stripColor = [1.0, 0.40, 0.05]; stripEmissive = 0.85; }
+        else if (kart.driftTier === 1) { stripColor = [1.0, 0.85, 0.10]; stripEmissive = 0.75; }
+        drawLocal(body, -0.5, 0.52, -1.26, 0.32, 0.14, 0.08, 0, 0, 0, stripColor, stripEmissive);
+        drawLocal(body, 0.5, 0.52, -1.26, 0.32, 0.14, 0.08, 0, 0, 0, stripColor, stripEmissive);
+
+        // Wheels (octagonal look achieved via spinning cube pairs)
+        const wheelPositions = [
+          { x: -0.82, y: 0.35, z: 0.85, r: 0.58, w: 0.30, front: true },
+          { x:  0.82, y: 0.35, z: 0.85, r: 0.58, w: 0.30, front: true },
+          { x: -0.86, y: 0.38, z: -0.85, r: 0.64, w: 0.38, front: false },
+          { x:  0.86, y: 0.38, z: -0.85, r: 0.64, w: 0.38, front: false },
+        ];
+        for (const wp of wheelPositions) {
+          const wBase = new Float32Array(root);
+          mat4Translate(wBase, wp.x, wp.y, wp.z);
+          if (wp.front) mat4RotateY(wBase, -kart.frontSteerVis);
+          drawLocal(wBase, 0, 0, 0, wp.w, wp.r, wp.r, kart.wheelSpin, 0, 0, COL_WHEEL);
+          drawLocal(wBase, 0, 0, 0, wp.w, wp.r, wp.r, kart.wheelSpin + Math.PI * 0.25, 0, 0, COL_WHEEL);
+        }
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.floor(window.innerWidth * dpr);
+        const h = Math.floor(window.innerHeight * dpr);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+          gl.viewport(0, 0, w, h);
+        }
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      const projMatrix = new Float32Array(16);
+      const viewMatrix = new Float32Array(16);
+      let lastTime = performance.now();
+      let accumulator = 0;
+      const FIXED_DT = 1 / 60;
+
+      function frame(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        accumulator += dt;
+        while (accumulator >= FIXED_DT) {
+          stepPhysics(FIXED_DT);
+          accumulator -= FIXED_DT;
+        }
+
+        const aspect = canvas.width / Math.max(1, canvas.height);
+        mat4Perspective(projMatrix, (cam.fov * Math.PI) / 180, aspect, 0.2, 220);
+        const lookX = kart.x + Math.sin(kart.yaw) * 2.4;
+        const lookY = kart.y + 1.15;
+        const lookZ = kart.z + Math.cos(kart.yaw) * 2.4;
+        mat4LookAt(viewMatrix, [cam.x, cam.y, cam.z], [lookX, lookY, lookZ], [0, 1, 0]);
+        mat4Multiply(vpMatrix, projMatrix, viewMatrix);
+
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        for (const box of arenaBoxes) {
+          drawBox(box.m, box.c, 0);
+        }
+        renderKart();
+
+        requestAnimationFrame(frame);
+      }
+
+      canvas.focus();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
