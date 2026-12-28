@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ironline Clash — Phase 1 Preview</title>
+  <title>Ironline Clash — Phase 2 Preview</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -25,12 +25,12 @@
       position: fixed;
       top: 16px;
       left: 16px;
-      background: rgba(16, 20, 26, 0.72);
+      background: rgba(16, 20, 26, 0.76);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 10px;
       padding: 10px 14px;
       backdrop-filter: blur(8px);
-      max-width: 340px;
+      max-width: 350px;
     }
     .title {
       font-size: 15px;
@@ -55,14 +55,14 @@
       position: fixed;
       top: 16px;
       right: 16px;
-      background: rgba(16, 20, 26, 0.72);
+      background: rgba(16, 20, 26, 0.76);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 10px;
       padding: 10px 14px;
       backdrop-filter: blur(8px);
       font-size: 12px;
       color: #cfd6e0;
-      line-height: 1.6;
+      line-height: 1.65;
     }
     .hud-top-right kbd {
       display: inline-block;
@@ -74,6 +74,87 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       color: #fff;
     }
+    .hud-bottom-left {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .weapons-row {
+      display: flex;
+      gap: 8px;
+    }
+    .weapon-slot {
+      min-width: 112px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(16, 20, 26, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+    }
+    .weapon-slot.active {
+      background: rgba(235, 112, 28, 0.92);
+      border-color: rgba(255, 210, 165, 0.65);
+    }
+    .weapon-name {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .weapon-ammo {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .hp-wrap {
+      width: 352px;
+      max-width: calc(100vw - 32px);
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(16, 20, 26, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 3px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 5px;
+      background: #38d159;
+      transition: width 80ms linear, background 120ms linear;
+    }
+    .hp-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding-left: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    }
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: rgba(22, 28, 36, 0.78);
+      color: #eef2f6;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: rgba(42, 52, 66, 0.9); }
     .hud-bottom-right {
       position: fixed;
       right: 18px;
@@ -87,7 +168,7 @@
       min-width: 155px;
     }
     .speed-num {
-      font-size: 38px;
+      font-size: 36px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       line-height: 1;
@@ -112,7 +193,6 @@
       height: 100%;
       width: 0%;
       background: #475262;
-      transition: background 80ms linear;
     }
     .drift-label {
       margin-top: 5px;
@@ -122,26 +202,22 @@
       text-transform: uppercase;
       color: #8f9aab;
     }
-    .hud-bottom-left {
+    .respawn-banner {
+      display: none;
       position: fixed;
-      left: 16px;
-      bottom: 16px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      left: 50%;
+      top: 38%;
+      transform: translate(-50%, -50%);
+      padding: 16px 28px;
+      border-radius: 12px;
+      background: rgba(14, 16, 22, 0.88);
+      border: 1px solid rgba(255, 110, 60, 0.55);
+      font-size: 24px;
+      font-weight: 800;
+      color: #ff7a45;
+      letter-spacing: 0.05em;
+      text-align: center;
     }
-    .btn {
-      background: rgba(22, 28, 36, 0.78);
-      color: #eef2f6;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn:hover { background: rgba(42, 52, 66, 0.9); }
-    .btn:active { transform: translateY(1px); }
     .error-banner {
       display: none;
       position: fixed;
@@ -152,10 +228,11 @@
       text-align: center;
       background: #14181e;
     }
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .hud-top-right { display: none; }
-      .hud-top-left { max-width: calc(100vw - 32px); }
-      .speed-num { font-size: 30px; }
+      .weapon-slot { min-width: 90px; }
+      .hp-wrap { width: 286px; }
+      .speed-num { font-size: 28px; }
     }
   </style>
 </head>
@@ -163,23 +240,43 @@
   <canvas id="glCanvas" tabindex="0"></canvas>
 
   <div class="hud-top-left">
-    <div class="title">Ironline Clash &mdash; Phase 1</div>
+    <div class="title">Ironline Clash &mdash; Phase 2</div>
     <div class="subtitle">
-      Browser WebGL preview matching the graybox arena &amp; drift physics.
-      Unity C# source lives in <code>Assets/Scripts/</code>.
+      Weapons, health, explosions &amp; 3s respawn preview.
+      Unity C# source in <code>Assets/Scripts/</code>.
     </div>
   </div>
 
   <div class="hud-top-right">
     <div><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / Arrows &mdash; Drive</div>
-    <div><kbd>Space</kbd> / <kbd>Shift</kbd> + turn &mdash; Drift</div>
-    <div>Release Drift &mdash; Mini-Turbo Boost</div>
-    <div><kbd>R</kbd> &mdash; Reset to spawn</div>
+    <div><kbd>Shift</kbd> + turn &mdash; Drift &amp; Mini-Turbo</div>
+    <div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> &mdash; MG / Rocket / Mine</div>
+    <div><kbd>Space</kbd> &mdash; Fire &nbsp;|&nbsp; <kbd>R</kbd> &mdash; Reset</div>
   </div>
 
   <div class="hud-bottom-left">
-    <button class="btn" id="resetBtn" type="button">Reset Kart (R)</button>
-    <a class="btn" style="text-decoration:none" href="https://github.com/crk2006/kart-battle" target="_blank" rel="noopener">View Source on GitHub</a>
+    <div class="weapons-row">
+      <div class="weapon-slot active" id="slot0">
+        <div class="weapon-name">[1] MG</div>
+        <div class="weapon-ammo" id="ammo0">30 / 30</div>
+      </div>
+      <div class="weapon-slot" id="slot1">
+        <div class="weapon-name">[2] Rocket</div>
+        <div class="weapon-ammo" id="ammo1">3 / 3</div>
+      </div>
+      <div class="weapon-slot" id="slot2">
+        <div class="weapon-name">[3] Mine</div>
+        <div class="weapon-ammo" id="ammo2">3 / 3</div>
+      </div>
+    </div>
+    <div class="hp-wrap">
+      <div class="hp-fill" id="hpFill"></div>
+      <div class="hp-text" id="hpText">HP 100 / 100</div>
+    </div>
+    <div class="actions-row">
+      <button class="btn" id="resetBtn" type="button">Reset Kart (R)</button>
+      <a class="btn" style="text-decoration:none" href="https://github.com/crk2006/kart-battle" target="_blank" rel="noopener">Source on GitHub</a>
+    </div>
   </div>
 
   <div class="hud-bottom-right">
@@ -188,6 +285,8 @@
     <div class="drift-bar-wrap"><div class="drift-bar-fill" id="driftBar"></div></div>
     <div class="drift-label" id="driftLabel">Grip</div>
   </div>
+
+  <div class="respawn-banner" id="respawnBanner">DESTROYED &mdash; RESPAWNING IN 3.0s</div>
 
   <div class="error-banner" id="errorBanner">
     <div>
@@ -206,8 +305,13 @@
       const speedEl = document.getElementById("speedValue");
       const driftBarEl = document.getElementById("driftBar");
       const driftLabelEl = document.getElementById("driftLabel");
+      const hpFillEl = document.getElementById("hpFill");
+      const hpTextEl = document.getElementById("hpText");
+      const respawnBannerEl = document.getElementById("respawnBanner");
       const resetBtn = document.getElementById("resetBtn");
       const errorBanner = document.getElementById("errorBanner");
+      const slotEls = [document.getElementById("slot0"), document.getElementById("slot1"), document.getElementById("slot2")];
+      const ammoEls = [document.getElementById("ammo0"), document.getElementById("ammo1"), document.getElementById("ammo2")];
 
       const gl = canvas.getContext("webgl", { antialias: true }) || canvas.getContext("experimental-webgl");
       if (!gl) {
@@ -215,7 +319,7 @@
         return;
       }
 
-      // ---- Shaders (simple directional + hemisphere lighting, zero external deps) ----
+      // ---- Shaders (GLSL ES 1.00 compatible) ----
       const vsSource = `
         attribute vec3 aPosition;
         attribute vec3 aNormal;
@@ -277,22 +381,15 @@
       gl.enable(gl.CULL_FACE);
       gl.clearColor(0.55, 0.64, 0.74, 1.0);
 
-      // ---- Unit cube geometry (24 vertices with flat face normals) ----
+      // ---- Unit cube geometry ----
       const cubePositions = new Float32Array([
-        // +Z front
         -0.5,-0.5, 0.5,  0.5,-0.5, 0.5,  0.5, 0.5, 0.5, -0.5, 0.5, 0.5,
-        // -Z back
          0.5,-0.5,-0.5, -0.5,-0.5,-0.5, -0.5, 0.5,-0.5,  0.5, 0.5,-0.5,
-        // +Y top
         -0.5, 0.5, 0.5,  0.5, 0.5, 0.5,  0.5, 0.5,-0.5, -0.5, 0.5,-0.5,
-        // -Y bottom
         -0.5,-0.5,-0.5,  0.5,-0.5,-0.5,  0.5,-0.5, 0.5, -0.5,-0.5, 0.5,
-        // +X right
          0.5,-0.5, 0.5,  0.5,-0.5,-0.5,  0.5, 0.5,-0.5,  0.5, 0.5, 0.5,
-        // -X left
         -0.5,-0.5,-0.5, -0.5,-0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5,-0.5,
       ]);
-
       const cubeNormals = new Float32Array([
         0,0,1, 0,0,1, 0,0,1, 0,0,1,
         0,0,-1, 0,0,-1, 0,0,-1, 0,0,-1,
@@ -301,7 +398,6 @@
         1,0,0, 1,0,0, 1,0,0, 1,0,0,
         -1,0,0, -1,0,0, -1,0,0, -1,0,0,
       ]);
-
       const cubeIndices = new Uint16Array([
          0, 1, 2,  0, 2, 3,
          4, 5, 6,  4, 6, 7,
@@ -327,13 +423,8 @@
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, cubeIndices, gl.STATIC_DRAW);
 
-      // ---- Minimal column-major 4x4 matrix helpers ----
-      function mat4Identity(out) {
-        out.fill(0);
-        out[0] = out[5] = out[10] = out[15] = 1;
-        return out;
-      }
-
+      // ---- Matrix helpers ----
+      function mat4Identity(out) { out.fill(0); out[0] = out[5] = out[10] = out[15] = 1; return out; }
       function mat4Multiply(out, a, b) {
         const o = new Float32Array(16);
         for (let col = 0; col < 4; col++) {
@@ -348,66 +439,54 @@
         out.set(o);
         return out;
       }
-
       function mat4Translate(out, x, y, z) {
         const t = mat4Identity(new Float32Array(16));
         t[12] = x; t[13] = y; t[14] = z;
         return mat4Multiply(out, out, t);
       }
-
       function mat4Scale(out, x, y, z) {
         const s = mat4Identity(new Float32Array(16));
         s[0] = x; s[5] = y; s[10] = z;
         return mat4Multiply(out, out, s);
       }
-
       function mat4RotateX(out, rad) {
         const c = Math.cos(rad), s = Math.sin(rad);
         const r = mat4Identity(new Float32Array(16));
         r[5] = c; r[6] = s; r[9] = -s; r[10] = c;
         return mat4Multiply(out, out, r);
       }
-
       function mat4RotateY(out, rad) {
         const c = Math.cos(rad), s = Math.sin(rad);
         const r = mat4Identity(new Float32Array(16));
         r[0] = c; r[2] = -s; r[8] = s; r[10] = c;
         return mat4Multiply(out, out, r);
       }
-
       function mat4RotateZ(out, rad) {
         const c = Math.cos(rad), s = Math.sin(rad);
         const r = mat4Identity(new Float32Array(16));
         r[0] = c; r[1] = s; r[4] = -s; r[5] = c;
         return mat4Multiply(out, out, r);
       }
-
       function mat4Perspective(out, fovyRad, aspect, near, far) {
         const f = 1.0 / Math.tan(fovyRad * 0.5);
         out.fill(0);
-        out[0] = f / aspect;
-        out[5] = f;
-        out[10] = (far + near) / (near - far);
-        out[11] = -1;
+        out[0] = f / aspect; out[5] = f;
+        out[10] = (far + near) / (near - far); out[11] = -1;
         out[14] = (2 * far * near) / (near - far);
         return out;
       }
-
       function mat4LookAt(out, eye, target, up) {
         let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
         let zl = Math.hypot(zx, zy, zz) || 1;
         zx /= zl; zy /= zl; zz /= zl;
-
         let xx = up[1] * zz - up[2] * zy;
         let xy = up[2] * zx - up[0] * zz;
         let xz = up[0] * zy - up[1] * zx;
         let xl = Math.hypot(xx, xy, xz) || 1;
         xx /= xl; xy /= xl; xz /= xl;
-
         const yx = zy * xz - zz * xy;
         const yy = zz * xx - zx * xz;
         const yz = zx * xy - zy * xx;
-
         out[0] = xx; out[4] = xy; out[8]  = xz; out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
         out[1] = yx; out[5] = yy; out[9]  = yz; out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
         out[2] = zx; out[6] = zy; out[10] = zz; out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
@@ -417,8 +496,7 @@
 
       const vpMatrix = new Float32Array(16);
       const mvpMatrix = new Float32Array(16);
-
-      function drawBox(model, color, emissive = 0.0) {
+      function drawBox(model, color, emissive = 0) {
         mat4Multiply(mvpMatrix, vpMatrix, model);
         gl.uniformMatrix4fv(locMVP, false, mvpMatrix);
         gl.uniformMatrix4fv(locModel, false, model);
@@ -426,7 +504,6 @@
         gl.uniform1f(locEmissive, emissive);
         gl.drawElements(gl.TRIANGLES, cubeIndices.length, gl.UNSIGNED_SHORT, 0);
       }
-
       function makeBoxMatrix(px, py, pz, sx, sy, sz, rx = 0, ry = 0, rz = 0) {
         const m = mat4Identity(new Float32Array(16));
         mat4Translate(m, px, py, pz);
@@ -437,13 +514,14 @@
         return m;
       }
 
-      // ---- Arena layout matching Phase1SetupEditor.cs (80x80) ----
+      // ---- Arena layout ----
       const COL_FLOOR = [0.28, 0.30, 0.32];
       const COL_LANE = [0.75, 0.72, 0.58];
       const COL_WALL = [0.36, 0.38, 0.40];
       const COL_HAZARD = [0.85, 0.42, 0.12];
       const COL_COVER = [0.45, 0.48, 0.50];
       const COL_BODY = [0.82, 0.24, 0.16];
+      const COL_DUMMY = [0.92, 0.74, 0.12];
       const COL_DARK = [0.14, 0.15, 0.17];
       const COL_WHEEL = [0.08, 0.08, 0.09];
 
@@ -453,39 +531,69 @@
         arenaBoxes.push({ m: makeBoxMatrix(0, 0.01, i, 72, 0.02, 0.35), c: COL_LANE });
         arenaBoxes.push({ m: makeBoxMatrix(i, 0.01, 0, 0.35, 0.02, 72), c: COL_LANE });
       }
-      const walls = [
-        [0, 2, 40, 82, 4, 2],
-        [0, 2, -40, 82, 4, 2],
-        [40, 2, 0, 2, 4, 82],
-        [-40, 2, 0, 2, 4, 82],
-      ];
-      for (const [x, y, z, sx, sy, sz] of walls) {
+      for (const [x, y, z, sx, sy, sz] of [
+        [0, 2, 40, 82, 4, 2], [0, 2, -40, 82, 4, 2],
+        [40, 2, 0, 2, 4, 82], [-40, 2, 0, 2, 4, 82],
+      ]) {
         arenaBoxes.push({ m: makeBoxMatrix(x, y, z, sx, sy, sz), c: COL_WALL });
         arenaBoxes.push({ m: makeBoxMatrix(x, 1.2, z, sx + 0.08, 0.4, sz + 0.08), c: COL_HAZARD });
       }
-
       const coverBlocks = [
-        { x: 18, z: 18, hx: 4, hz: 4 },
-        { x: -18, z: 18, hx: 4, hz: 4 },
-        { x: 18, z: -18, hx: 4, hz: 4 },
-        { x: -18, z: -18, hx: 4, hz: 4 },
+        { x: 18, z: 18, hx: 4, hz: 4 }, { x: -18, z: 18, hx: 4, hz: 4 },
+        { x: 18, z: -18, hx: 4, hz: 4 }, { x: -18, z: -18, hx: 4, hz: 4 },
       ];
       for (const b of coverBlocks) {
         arenaBoxes.push({ m: makeBoxMatrix(b.x, 1.5, b.z, b.hx * 2, 3, b.hz * 2), c: COL_COVER });
       }
-
-      // Central platform + North/South ramps
       arenaBoxes.push({ m: makeBoxMatrix(0, 0.6, 0, 10, 1.2, 10), c: COL_COVER });
       const rampRad = (12 * Math.PI) / 180;
       arenaBoxes.push({ m: makeBoxMatrix(0, 0.35, 7.6, 6, 0.5, 6.2, rampRad, 0, 0), c: COL_HAZARD });
       arenaBoxes.push({ m: makeBoxMatrix(0, 0.35, -7.6, 6, 0.5, 6.2, -rampRad, 0, 0), c: COL_HAZARD });
 
-      // ---- Input ----
+      const spawnPoints = [
+        { x: 0, z: -26, yaw: 0 },
+        { x: 0, z: 26, yaw: Math.PI },
+        { x: 26, z: 0, yaw: Math.PI * 0.5 },
+        { x: -26, z: 0, yaw: -Math.PI * 0.5 },
+        { x: 28, z: -28, yaw: Math.PI * 0.25 },
+        { x: -28, z: 28, yaw: -Math.PI * 0.75 },
+      ];
+      let lastSpawnIdx = -1;
+      function pickSpawn() {
+        let idx = Math.floor(Math.random() * spawnPoints.length);
+        if (idx === lastSpawnIdx) idx = (idx + 1) % spawnPoints.length;
+        lastSpawnIdx = idx;
+        return spawnPoints[idx];
+      }
+
+      // ---- Weapons (matching ScriptableObject defaults) ----
+      const weaponDefs = [
+        { name: "MG", maxAmmo: 30, fireRate: 10, hold: true, damage: 8, speed: 65, blast: 0, arm: 0, life: 2 },
+        { name: "Rocket", maxAmmo: 3, fireRate: 1.2, hold: false, damage: 50, speed: 38, blast: 4.5, arm: 0, life: 4 },
+        { name: "Mine", maxAmmo: 3, fireRate: 1.5, hold: false, damage: 40, speed: 0, blast: 3.2, arm: 1.0, life: 30 },
+      ];
+      let activeWeapon = 0;
+      const ammo = weaponDefs.map((w) => w.maxAmmo);
+      let weaponCooldown = 0;
+
+      function selectWeapon(idx) {
+        if (idx < 0 || idx >= weaponDefs.length) return;
+        activeWeapon = idx;
+        slotEls.forEach((el, i) => el.classList.toggle("active", i === activeWeapon));
+      }
+      slotEls.forEach((el, i) => el.addEventListener("click", () => { selectWeapon(i); canvas.focus(); }));
+
+      // ---- Input (Drift moved to Shift; Space fires; 1/2/3 switch weapons) ----
       const keys = new Set();
+      let fireJustPressed = false;
       window.addEventListener("keydown", (e) => {
         if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
           e.preventDefault();
         }
+        if (e.code === "Space" && !keys.has("Space")) fireJustPressed = true;
+        if (e.code === "Digit1") selectWeapon(0);
+        if (e.code === "Digit2") selectWeapon(1);
+        if (e.code === "Digit3") selectWeapon(2);
         if (e.code === "KeyR") resetKart();
         keys.add(e.code);
       });
@@ -493,7 +601,9 @@
       window.addEventListener("blur", () => keys.clear());
       resetBtn.addEventListener("click", () => { resetKart(); canvas.focus(); });
 
-      // ---- Kart physics matching KartController.cs ----
+      // ---- Entities ----
+      const MAX_HP = 100;
+      const RESPAWN_DELAY = 3.0;
       const MAX_SPEED = 24;
       const MAX_REVERSE = 10;
       const ACCEL = 32;
@@ -510,54 +620,67 @@
       const KART_RADIUS = 1.15;
       const ARENA_LIMIT = 39 - KART_RADIUS;
 
-      const kart = {
-        x: 0, y: 0, z: -24,
-        vx: 0, vy: 0, vz: 0,
-        yaw: 0, // 0 faces +Z toward center platform
-        throttle: 0,
-        steer: 0,
-        grounded: true,
-        isDrifting: false,
-        driftDir: 0,
-        driftCharge: 0,
-        driftTier: 0,
-        boostTimer: 0,
-        boostBonus: 0,
-        wheelSpin: 0,
-        frontSteerVis: 0,
-        rollVis: 0,
-        pitchVis: 0,
-        driftYawVis: 0,
+      const player = {
+        x: 0, y: 0, z: -26, vx: 0, vy: 0, vz: 0, yaw: 0,
+        hp: MAX_HP, alive: true, respawnTimer: 0,
+        throttle: 0, steer: 0, grounded: true,
+        isDrifting: false, driftDir: 0, driftCharge: 0, driftTier: 0,
+        boostTimer: 0, boostBonus: 0,
+        wheelSpin: 0, frontSteerVis: 0, rollVis: 0, pitchVis: 0, driftYawVis: 0,
       };
+      const dummy = {
+        x: 0, y: 0, z: -15, yaw: Math.PI,
+        hp: MAX_HP, alive: true, respawnTimer: 0,
+      };
+      const projectiles = [];
+      const mines = [];
+      const explosions = [];
 
-      const cam = {
-        x: 0, y: 3.6, z: -31.8,
-        yaw: 0,
-        fov: 62,
-      };
+      const cam = { x: 0, y: 3.6, z: -33.8, yaw: 0, fov: 62 };
 
       function resetKart() {
-        kart.x = 0; kart.y = 0; kart.z = -24;
-        kart.vx = 0; kart.vy = 0; kart.vz = 0;
-        kart.yaw = 0;
-        kart.isDrifting = false;
-        kart.driftDir = 0;
-        kart.driftCharge = 0;
-        kart.driftTier = 0;
-        kart.boostTimer = 0;
-        kart.boostBonus = 0;
-        cam.yaw = 0;
-        cam.x = 0; cam.y = 3.6; cam.z = -31.8;
+        player.x = 0; player.y = 0; player.z = -26;
+        player.vx = 0; player.vy = 0; player.vz = 0; player.yaw = 0;
+        player.hp = MAX_HP; player.alive = true; player.respawnTimer = 0;
+        player.isDrifting = false; player.driftDir = 0; player.driftCharge = 0; player.driftTier = 0;
+        player.boostTimer = 0; player.boostBonus = 0;
+        for (let i = 0; i < weaponDefs.length; i++) ammo[i] = weaponDefs[i].maxAmmo;
+        cam.yaw = 0; cam.x = 0; cam.y = 3.6; cam.z = -33.8;
+      }
+
+      function spawnExplosion(x, y, z, radius) {
+        explosions.push({ x, y, z, radius, elapsed: 0, duration: 0.45 });
+      }
+
+      function damageEntity(entity, amount) {
+        if (!entity.alive || amount <= 0) return;
+        entity.hp = Math.max(0, entity.hp - amount);
+        if (entity.hp <= 0) {
+          entity.alive = false;
+          entity.respawnTimer = RESPAWN_DELAY;
+          spawnExplosion(entity.x, entity.y + 0.6, entity.z, 4.5);
+          if (entity === player) {
+            player.vx = player.vy = player.vz = 0;
+            player.isDrifting = false;
+          }
+        }
+      }
+
+      function applyBlast(cx, cy, cz, radius, damage, allowSelf) {
+        const targets = allowSelf ? [player, dummy] : [dummy];
+        for (const t of targets) {
+          if (!t.alive) continue;
+          const dist = Math.hypot(t.x - cx, t.y - cy, t.z - cz);
+          if (dist <= radius + KART_RADIUS * 0.5) {
+            damageEntity(t, damage);
+          }
+        }
       }
 
       function groundHeightAt(x, z) {
         if (Math.abs(x) <= 5.2 && Math.abs(z) <= 5.2) return 1.2;
-        if (Math.abs(x) <= 3.2 && z > 5.0 && z <= 10.6) {
-          return Math.max(0, 1.2 * (1 - (z - 5.0) / 5.6));
-        }
-        if (Math.abs(x) <= 3.2 && z < -5.0 && z >= -10.6) {
-          return Math.max(0, 1.2 * (1 - (-z - 5.0) / 5.6));
-        }
+        if (Math.abs(x) <= 3.2 && z > 5.0 && z <= 10.6) return Math.max(0, 1.2 * (1 - (z - 5.0) / 5.6));
+        if (Math.abs(x) <= 3.2 && z < -5.0 && z >= -10.6) return Math.max(0, 1.2 * (1 - (-z - 5.0) / 5.6));
         return 0;
       }
 
@@ -569,279 +692,374 @@
       }
 
       function resolveBoxCollision(cx, cz, hx, hz) {
-        const closestX = Math.max(cx - hx, Math.min(kart.x, cx + hx));
-        const closestZ = Math.max(cz - hz, Math.min(kart.z, cz + hz));
-        const dx = kart.x - closestX;
-        const dz = kart.z - closestZ;
+        const closestX = Math.max(cx - hx, Math.min(player.x, cx + hx));
+        const closestZ = Math.max(cz - hz, Math.min(player.z, cz + hz));
+        const dx = player.x - closestX;
+        const dz = player.z - closestZ;
         const distSq = dx * dx + dz * dz;
         if (distSq < KART_RADIUS * KART_RADIUS) {
           const dist = Math.sqrt(distSq) || 0.001;
-          const nx = dx / dist;
-          const nz = dz / dist;
+          const nx = dx / dist, nz = dz / dist;
           const overlap = KART_RADIUS - dist;
-          kart.x += nx * overlap;
-          kart.z += nz * overlap;
-          const vn = kart.vx * nx + kart.vz * nz;
-          if (vn < 0) {
-            kart.vx -= nx * vn;
-            kart.vz -= nz * vn;
+          player.x += nx * overlap;
+          player.z += nz * overlap;
+          const vn = player.vx * nx + player.vz * nz;
+          if (vn < 0) { player.vx -= nx * vn; player.vz -= nz * vn; }
+        }
+      }
+
+      function tryFire() {
+        if (!player.alive) return;
+        const def = weaponDefs[activeWeapon];
+        const wants = def.hold ? keys.has("Space") : fireJustPressed;
+        if (!wants || ammo[activeWeapon] <= 0 || weaponCooldown > 0) return;
+
+        ammo[activeWeapon]--;
+        weaponCooldown = 1 / def.fireRate;
+        const fx = Math.sin(player.yaw);
+        const fz = Math.cos(player.yaw);
+
+        if (activeWeapon === 0) {
+          const spread = (Math.random() - 0.5) * 0.04;
+          const sy = player.yaw + spread;
+          projectiles.push({
+            x: player.x + fx * 1.9, y: player.y + 0.65, z: player.z + fz * 1.9,
+            vx: Math.sin(sy) * def.speed, vz: Math.cos(sy) * def.speed,
+            yaw: sy, damage: def.damage, blast: 0, life: def.life, isRocket: false,
+          });
+        } else if (activeWeapon === 1) {
+          projectiles.push({
+            x: player.x + fx * 1.9, y: player.y + 0.65, z: player.z + fz * 1.9,
+            vx: fx * def.speed, vz: fz * def.speed,
+            yaw: player.yaw, damage: def.damage, blast: def.blast, life: def.life, isRocket: true,
+          });
+        } else {
+          const mx = player.x - fx * 2.2;
+          const mz = player.z - fz * 2.2;
+          mines.push({
+            x: mx, y: groundHeightAt(mx, mz) + 0.12, z: mz,
+            armTimer: def.arm, armed: false, damage: def.damage, blast: def.blast, life: def.life,
+          });
+        }
+      }
+
+      function hitsArenaSolid(x, y, z) {
+        if (Math.abs(x) >= 39 || Math.abs(z) >= 39) return true;
+        for (const b of coverBlocks) {
+          if (Math.abs(x - b.x) <= b.hx && Math.abs(z - b.z) <= b.hz && y <= 3.0) return true;
+        }
+        return false;
+      }
+
+      function stepCombat(dt) {
+        if (weaponCooldown > 0) weaponCooldown = Math.max(0, weaponCooldown - dt);
+        tryFire();
+        fireJustPressed = false;
+
+        // Respawn timers
+        for (const e of [player, dummy]) {
+          if (e.alive) continue;
+          e.respawnTimer -= dt;
+          if (e.respawnTimer <= 0) {
+            const sp = pickSpawn();
+            e.x = sp.x; e.y = 0; e.z = sp.z; e.yaw = sp.yaw;
+            e.hp = MAX_HP; e.alive = true; e.respawnTimer = 0;
+            if (e === player) {
+              player.vx = player.vy = player.vz = 0;
+              for (let i = 0; i < weaponDefs.length; i++) ammo[i] = weaponDefs[i].maxAmmo;
+              cam.yaw = sp.yaw;
+            }
           }
+        }
+
+        // Projectiles
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+          const p = projectiles[i];
+          p.life -= dt;
+          p.x += p.vx * dt;
+          p.z += p.vz * dt;
+          let remove = p.life <= 0;
+
+          if (!remove && hitsArenaSolid(p.x, p.y, p.z)) {
+            if (p.blast > 0) {
+              spawnExplosion(p.x, p.y, p.z, p.blast);
+              applyBlast(p.x, p.y, p.z, p.blast, p.damage, false);
+            }
+            remove = true;
+          } else if (!remove && dummy.alive && Math.hypot(p.x - dummy.x, p.z - dummy.z) <= 1.35) {
+            if (p.blast > 0) {
+              spawnExplosion(p.x, p.y, p.z, p.blast);
+              applyBlast(p.x, p.y, p.z, p.blast, p.damage, false);
+            } else {
+              damageEntity(dummy, p.damage);
+            }
+            remove = true;
+          }
+
+          if (remove) projectiles.splice(i, 1);
+        }
+
+        // Mines
+        for (let i = mines.length - 1; i >= 0; i--) {
+          const m = mines[i];
+          m.life -= dt;
+          if (m.life <= 0) { mines.splice(i, 1); continue; }
+          if (!m.armed) {
+            m.armTimer -= dt;
+            if (m.armTimer <= 0) m.armed = true;
+            continue;
+          }
+          const hitPlayer = player.alive && Math.hypot(player.x - m.x, player.z - m.z) <= 1.8;
+          const hitDummy = dummy.alive && Math.hypot(dummy.x - m.x, dummy.z - m.z) <= 1.8;
+          if (hitPlayer || hitDummy) {
+            spawnExplosion(m.x, m.y + 0.35, m.z, m.blast);
+            applyBlast(m.x, m.y, m.z, m.blast, m.damage, true);
+            mines.splice(i, 1);
+          }
+        }
+
+        // Explosions
+        for (let i = explosions.length - 1; i >= 0; i--) {
+          explosions[i].elapsed += dt;
+          if (explosions[i].elapsed >= explosions[i].duration) explosions.splice(i, 1);
         }
       }
 
       function stepPhysics(dt) {
-        const up = keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0;
-        const down = keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0;
-        const left = keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0;
-        const right = keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0;
-        const driftHeld = keys.has("Space") || keys.has("ShiftLeft") || keys.has("ShiftRight");
+        if (player.alive) {
+          const up = keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0;
+          const down = keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0;
+          const left = keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0;
+          const right = keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0;
+          const driftHeld = keys.has("ShiftLeft") || keys.has("ShiftRight");
 
-        kart.throttle = up - down;
-        // Positive yaw turns RIGHT (+X when facing +Z)
-        kart.steer = right - left;
+          player.throttle = up - down;
+          player.steer = right - left;
 
-        if (kart.boostTimer > 0) {
-          kart.boostTimer = Math.max(0, kart.boostTimer - dt);
-          if (kart.boostTimer === 0) kart.boostBonus = 0;
-        }
-
-        const fx = Math.sin(kart.yaw);
-        const fz = Math.cos(kart.yaw);
-        // Right-handed basis when facing +Z with +Y up: screen RIGHT is (-cos, 0, sin)
-        const rx = -Math.cos(kart.yaw);
-        const rz = Math.sin(kart.yaw);
-
-        let forwardSpeed = kart.vx * fx + kart.vz * fz;
-        let lateralSpeed = kart.vx * rx + kart.vz * rz;
-
-        // Drift state
-        const canDrift = kart.grounded && driftHeld && forwardSpeed > MIN_DRIFT_SPEED;
-        if (!kart.isDrifting) {
-          if (canDrift && Math.abs(kart.steer) > 0.1) {
-            kart.isDrifting = true;
-            kart.driftDir = Math.sign(kart.steer);
-            kart.driftCharge = 0;
-            kart.driftTier = 0;
+          if (player.boostTimer > 0) {
+            player.boostTimer = Math.max(0, player.boostTimer - dt);
+            if (player.boostTimer === 0) player.boostBonus = 0;
           }
-        } else if (canDrift) {
-          const into = Math.max(0, Math.min(1, 0.5 + 0.5 * kart.steer * kart.driftDir));
-          kart.driftCharge += dt * (0.65 + 0.7 * into);
-          kart.driftTier = kart.driftCharge >= TIER2_TIME ? 2 : (kart.driftCharge >= TIER1_TIME ? 1 : 0);
-        } else {
-          if (kart.driftTier === 2) {
-            kart.boostBonus = 11;
-            kart.boostTimer = 1.0;
-            forwardSpeed = Math.max(forwardSpeed, MAX_SPEED * 0.75) + 5.5;
-          } else if (kart.driftTier === 1) {
-            kart.boostBonus = 6;
-            kart.boostTimer = 0.6;
-            forwardSpeed = Math.max(forwardSpeed, MAX_SPEED * 0.75) + 3.0;
-          }
-          kart.isDrifting = false;
-          kart.driftDir = 0;
-          kart.driftCharge = 0;
-          kart.driftTier = 0;
-        }
 
-        // Steering (decreasing yaw turns RIGHT toward screen -X when facing +Z)
-        const speedFactor = Math.min(1, Math.abs(forwardSpeed) / MIN_STEER_SPEED);
-        if (speedFactor > 0.01) {
-          if (kart.isDrifting) {
-            const blended = Math.max(-1.2, Math.min(1.2, kart.driftDir * 0.65 + kart.steer * 0.55));
-            kart.yaw -= blended * TURN_RATE * DRIFT_TURN_MULT * speedFactor * dt;
+          const fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
+          const rx = -Math.cos(player.yaw), rz = Math.sin(player.yaw);
+          let forwardSpeed = player.vx * fx + player.vz * fz;
+          let lateralSpeed = player.vx * rx + player.vz * rz;
+
+          const canDrift = player.grounded && driftHeld && forwardSpeed > MIN_DRIFT_SPEED;
+          if (!player.isDrifting) {
+            if (canDrift && Math.abs(player.steer) > 0.1) {
+              player.isDrifting = true;
+              player.driftDir = Math.sign(player.steer);
+              player.driftCharge = 0;
+              player.driftTier = 0;
+            }
+          } else if (canDrift) {
+            const into = Math.max(0, Math.min(1, 0.5 + 0.5 * player.steer * player.driftDir));
+            player.driftCharge += dt * (0.65 + 0.7 * into);
+            player.driftTier = player.driftCharge >= TIER2_TIME ? 2 : (player.driftCharge >= TIER1_TIME ? 1 : 0);
           } else {
-            const dirSign = forwardSpeed < -0.1 ? -1 : 1;
-            kart.yaw -= kart.steer * TURN_RATE * speedFactor * dirSign * dt;
+            if (player.driftTier === 2) {
+              player.boostBonus = 11; player.boostTimer = 1.0;
+              forwardSpeed = Math.max(forwardSpeed, MAX_SPEED * 0.75) + 5.5;
+            } else if (player.driftTier === 1) {
+              player.boostBonus = 6; player.boostTimer = 0.6;
+              forwardSpeed = Math.max(forwardSpeed, MAX_SPEED * 0.75) + 3.0;
+            }
+            player.isDrifting = false; player.driftDir = 0; player.driftCharge = 0; player.driftTier = 0;
           }
-        }
 
-        // Recompute basis after yaw update
-        const nfx = Math.sin(kart.yaw);
-        const nfz = Math.cos(kart.yaw);
-        const nrx = -Math.cos(kart.yaw);
-        const nrz = Math.sin(kart.yaw);
+          const speedFactor = Math.min(1, Math.abs(forwardSpeed) / MIN_STEER_SPEED);
+          if (speedFactor > 0.01) {
+            if (player.isDrifting) {
+              const blended = Math.max(-1.2, Math.min(1.2, player.driftDir * 0.65 + player.steer * 0.55));
+              player.yaw -= blended * TURN_RATE * DRIFT_TURN_MULT * speedFactor * dt;
+            } else {
+              const dirSign = forwardSpeed < -0.1 ? -1 : 1;
+              player.yaw -= player.steer * TURN_RATE * speedFactor * dirSign * dt;
+            }
+          }
 
-        // Drive & grip when grounded
-        if (kart.grounded) {
-          const isBoosting = kart.boostTimer > 0;
-          const maxF = MAX_SPEED + kart.boostBonus;
-          if (kart.throttle > 0.01 || isBoosting) {
-            const t = isBoosting ? Math.max(kart.throttle, 1) : kart.throttle;
-            const a = isBoosting ? ACCEL * 1.45 : ACCEL;
-            forwardSpeed += a * t * dt;
-          } else if (kart.throttle < -0.01) {
-            const f = forwardSpeed > 1 ? BRAKE : ACCEL * 0.7;
-            forwardSpeed += f * kart.throttle * dt;
+          const nfx = Math.sin(player.yaw), nfz = Math.cos(player.yaw);
+          const nrx = -Math.cos(player.yaw), nrz = Math.sin(player.yaw);
+
+          if (player.grounded) {
+            const isBoosting = player.boostTimer > 0;
+            const maxF = MAX_SPEED + player.boostBonus;
+            if (player.throttle > 0.01 || isBoosting) {
+              forwardSpeed += (isBoosting ? ACCEL * 1.45 : ACCEL) * (isBoosting ? Math.max(player.throttle, 1) : player.throttle) * dt;
+            } else if (player.throttle < -0.01) {
+              forwardSpeed += (forwardSpeed > 1 ? BRAKE : ACCEL * 0.7) * player.throttle * dt;
+            } else {
+              if (Math.abs(forwardSpeed) <= COAST_DECEL * dt) forwardSpeed = 0;
+              else forwardSpeed -= Math.sign(forwardSpeed) * COAST_DECEL * dt;
+            }
+            if (forwardSpeed > maxF) forwardSpeed = Math.max(maxF, forwardSpeed - 18 * dt);
+            if (forwardSpeed < -MAX_REVERSE) forwardSpeed = -MAX_REVERSE;
+
+            lateralSpeed *= Math.max(0, 1 - (player.isDrifting ? DRIFT_GRIP : NORMAL_GRIP) * dt);
+            player.vx = nfx * forwardSpeed + nrx * lateralSpeed;
+            player.vz = nfz * forwardSpeed + nrz * lateralSpeed;
+          }
+
+          player.x += player.vx * dt;
+          player.z += player.vz * dt;
+
+          const targetGround = groundHeightAt(player.x, player.z);
+          if (player.y <= targetGround + 0.05 && player.vy <= 0.1) {
+            if (targetGround < player.y - 0.18 && Math.hypot(player.vx, player.vz) > 8) {
+              player.grounded = false; player.vy = -1.5;
+            } else {
+              player.y = targetGround; player.vy = 0; player.grounded = true;
+            }
           } else {
-            if (Math.abs(forwardSpeed) <= COAST_DECEL * dt) forwardSpeed = 0;
-            else forwardSpeed -= Math.sign(forwardSpeed) * COAST_DECEL * dt;
+            player.grounded = false;
+            player.vy -= 26 * dt;
+            player.y += player.vy * dt;
+            if (player.y <= targetGround) { player.y = targetGround; player.vy = 0; player.grounded = true; }
           }
 
-          if (forwardSpeed > maxF) {
-            forwardSpeed = Math.max(maxF, forwardSpeed - 18 * dt);
-          }
-          if (forwardSpeed < -MAX_REVERSE) forwardSpeed = -MAX_REVERSE;
+          if (player.x > ARENA_LIMIT) { player.x = ARENA_LIMIT; if (player.vx > 0) player.vx = 0; }
+          if (player.x < -ARENA_LIMIT) { player.x = -ARENA_LIMIT; if (player.vx < 0) player.vx = 0; }
+          if (player.z > ARENA_LIMIT) { player.z = ARENA_LIMIT; if (player.vz > 0) player.vz = 0; }
+          if (player.z < -ARENA_LIMIT) { player.z = -ARENA_LIMIT; if (player.vz < 0) player.vz = 0; }
+          for (const b of coverBlocks) resolveBoxCollision(b.x, b.z, b.hx, b.hz);
 
-          const grip = kart.isDrifting ? DRIFT_GRIP : NORMAL_GRIP;
-          lateralSpeed *= Math.max(0, 1 - grip * dt);
-
-          kart.vx = nfx * forwardSpeed + nrx * lateralSpeed;
-          kart.vz = nfz * forwardSpeed + nrz * lateralSpeed;
+          player.wheelSpin += (forwardSpeed / (2 * Math.PI * 0.35)) * Math.PI * 2 * dt;
+          player.frontSteerVis += (player.steer * 0.48 - player.frontSteerVis) * Math.min(1, 10 * dt);
+          const normSpeed = Math.min(1, Math.abs(forwardSpeed) / MAX_SPEED);
+          player.rollVis += (-player.steer * 0.10 * normSpeed - player.rollVis) * Math.min(1, 10 * dt);
+          player.pitchVis += (-player.throttle * 0.06 - player.pitchVis) * Math.min(1, 10 * dt);
+          const targetDriftYaw = player.isDrifting ? player.driftDir * 0.18 : 0;
+          player.driftYawVis += (targetDriftYaw - player.driftYawVis) * Math.min(1, 10 * dt);
         }
 
-        kart.x += kart.vx * dt;
-        kart.z += kart.vz * dt;
+        stepCombat(dt);
 
-        // Vertical ground / ramp / jump physics
-        const targetGround = groundHeightAt(kart.x, kart.z);
-        if (kart.y <= targetGround + 0.05 && kart.vy <= 0.1) {
-          if (targetGround < kart.y - 0.18 && Math.hypot(kart.vx, kart.vz) > 8) {
-            kart.grounded = false;
-            kart.vy = -1.5;
-          } else {
-            kart.y = targetGround;
-            kart.vy = 0;
-            kart.grounded = true;
-          }
-        } else {
-          kart.grounded = false;
-          kart.vy -= 26 * dt;
-          kart.y += kart.vy * dt;
-          if (kart.y <= targetGround) {
-            kart.y = targetGround;
-            kart.vy = 0;
-            kart.grounded = true;
-          }
-        }
-
-        // Perimeter walls (slide cleanly)
-        if (kart.x > ARENA_LIMIT) { kart.x = ARENA_LIMIT; if (kart.vx > 0) kart.vx = 0; }
-        if (kart.x < -ARENA_LIMIT) { kart.x = -ARENA_LIMIT; if (kart.vx < 0) kart.vx = 0; }
-        if (kart.z > ARENA_LIMIT) { kart.z = ARENA_LIMIT; if (kart.vz > 0) kart.vz = 0; }
-        if (kart.z < -ARENA_LIMIT) { kart.z = -ARENA_LIMIT; if (kart.vz < 0) kart.vz = 0; }
-
-        // Cover blocks
-        for (const b of coverBlocks) {
-          resolveBoxCollision(b.x, b.z, b.hx, b.hz);
-        }
-
-        // Visual feedback smoothing
-        kart.wheelSpin += (forwardSpeed / (2 * Math.PI * 0.35)) * Math.PI * 2 * dt;
-        kart.frontSteerVis += (kart.steer * 0.48 - kart.frontSteerVis) * Math.min(1, 10 * dt);
-        const normSpeed = Math.min(1, Math.abs(forwardSpeed) / MAX_SPEED);
-        kart.rollVis += (-kart.steer * 0.10 * normSpeed - kart.rollVis) * Math.min(1, 10 * dt);
-        kart.pitchVis += (-kart.throttle * 0.06 - kart.pitchVis) * Math.min(1, 10 * dt);
-        const targetDriftYaw = kart.isDrifting ? kart.driftDir * 0.18 : 0;
-        kart.driftYawVis += (targetDriftYaw - kart.driftYawVis) * Math.min(1, 10 * dt);
-
-        // Smooth follow camera
-        cam.yaw += clampAngleDiff(cam.yaw, kart.yaw) * Math.min(1, 8 * dt);
+        // Camera follow
+        cam.yaw += clampAngleDiff(cam.yaw, player.yaw) * Math.min(1, 8 * dt);
         let desiredDist = 7.8;
-        const backX = -Math.sin(cam.yaw);
-        const backZ = -Math.cos(cam.yaw);
-        // Pull camera inside perimeter walls
+        const backX = -Math.sin(cam.yaw), backZ = -Math.cos(cam.yaw);
         for (let d = 2.0; d <= desiredDist; d += 0.4) {
-          const tx = kart.x + backX * d;
-          const tz = kart.z + backZ * d;
-          if (Math.abs(tx) > 38.2 || Math.abs(tz) > 38.2) {
-            desiredDist = Math.max(2.0, d - 0.5);
-            break;
-          }
+          const tx = player.x + backX * d, tz = player.z + backZ * d;
+          if (Math.abs(tx) > 38.2 || Math.abs(tz) > 38.2) { desiredDist = Math.max(2.0, d - 0.5); break; }
         }
-        const desiredCamX = kart.x + backX * desiredDist;
-        const desiredCamY = kart.y + 3.6;
-        const desiredCamZ = kart.z + backZ * desiredDist;
-        const followLerp = Math.min(1, 11 * dt);
-        cam.x += (desiredCamX - cam.x) * followLerp;
-        cam.y += (desiredCamY - cam.y) * followLerp;
-        cam.z += (desiredCamZ - cam.z) * followLerp;
+        const fLerp = Math.min(1, 11 * dt);
+        cam.x += (player.x + backX * desiredDist - cam.x) * fLerp;
+        cam.y += (player.y + 3.6 - cam.y) * fLerp;
+        cam.z += (player.z + backZ * desiredDist - cam.z) * fLerp;
 
-        const targetFov = kart.boostTimer > 0 ? 78 : 62 + 8 * normSpeed;
+        const normSpeed = Math.min(1, Math.hypot(player.vx, player.vz) / MAX_SPEED);
+        const targetFov = player.boostTimer > 0 ? 78 : 62 + 8 * normSpeed;
         cam.fov += (targetFov - cam.fov) * Math.min(1, 6 * dt);
 
-        // Update minimal HUD
-        const kmh = Math.round(Math.hypot(kart.vx, kart.vz) * 3.6);
-        speedEl.textContent = String(kmh);
-        if (kart.boostTimer > 0) {
-          driftBarEl.style.width = "100%";
-          driftBarEl.style.background = "#26e6ff";
-          driftLabelEl.textContent = "Boost!";
-          driftLabelEl.style.color = "#26e6ff";
-        } else if (kart.isDrifting) {
-          const pct = Math.min(100, (kart.driftCharge / TIER2_TIME) * 100);
-          driftBarEl.style.width = `${pct.toFixed(0)}%`;
-          if (kart.driftTier === 2) {
-            driftBarEl.style.background = "#ff660d";
-            driftLabelEl.textContent = "Drift Tier 2";
-            driftLabelEl.style.color = "#ff8533";
-          } else if (kart.driftTier === 1) {
-            driftBarEl.style.background = "#ffd91a";
-            driftLabelEl.textContent = "Drift Tier 1";
-            driftLabelEl.style.color = "#ffd91a";
+        // Update HUD
+        speedEl.textContent = String(Math.round(Math.hypot(player.vx, player.vz) * 3.6));
+        const hpPct = (player.hp / MAX_HP) * 100;
+        hpFillEl.style.width = `${hpPct}%`;
+        hpFillEl.style.background = hpPct > 50 ? "#38d159" : (hpPct > 25 ? "#ffbf24" : "#f2382e");
+        hpTextEl.textContent = `HP ${Math.ceil(player.hp)} / ${MAX_HP}`;
+
+        for (let i = 0; i < weaponDefs.length; i++) {
+          ammoEls[i].textContent = `${ammo[i]} / ${weaponDefs[i].maxAmmo}`;
+        }
+
+        if (!player.alive) {
+          respawnBannerEl.style.display = "block";
+          respawnBannerEl.textContent = `DESTROYED — RESPAWNING IN ${player.respawnTimer.toFixed(1)}s`;
+        } else {
+          respawnBannerEl.style.display = "none";
+        }
+
+        if (player.boostTimer > 0) {
+          driftBarEl.style.width = "100%"; driftBarEl.style.background = "#26e6ff";
+          driftLabelEl.textContent = "Boost!"; driftLabelEl.style.color = "#26e6ff";
+        } else if (player.isDrifting) {
+          driftBarEl.style.width = `${Math.min(100, (player.driftCharge / TIER2_TIME) * 100).toFixed(0)}%`;
+          if (player.driftTier === 2) {
+            driftBarEl.style.background = "#ff660d"; driftLabelEl.textContent = "Drift Tier 2"; driftLabelEl.style.color = "#ff8533";
+          } else if (player.driftTier === 1) {
+            driftBarEl.style.background = "#ffd91a"; driftLabelEl.textContent = "Drift Tier 1"; driftLabelEl.style.color = "#ffd91a";
           } else {
-            driftBarEl.style.background = "#90a0b5";
-            driftLabelEl.textContent = "Drifting...";
-            driftLabelEl.style.color = "#c3cddb";
+            driftBarEl.style.background = "#90a0b5"; driftLabelEl.textContent = "Drifting..."; driftLabelEl.style.color = "#c3cddb";
           }
         } else {
-          driftBarEl.style.width = "0%";
-          driftBarEl.style.background = "#475262";
-          driftLabelEl.textContent = kart.grounded ? "Grip" : "Airborne";
-          driftLabelEl.style.color = "#8f9aab";
+          driftBarEl.style.width = "0%"; driftBarEl.style.background = "#475262";
+          driftLabelEl.textContent = player.grounded ? "Grip" : "Airborne"; driftLabelEl.style.color = "#8f9aab";
         }
       }
 
-      function renderKart() {
+      function drawKartModel(x, y, z, yaw, bodyColor, isPlayer) {
         const root = mat4Identity(new Float32Array(16));
-        mat4Translate(root, kart.x, kart.y, kart.z);
-        mat4RotateY(root, kart.yaw);
+        mat4Translate(root, x, y, z);
+        mat4RotateY(root, yaw);
 
         const body = new Float32Array(root);
-        mat4RotateY(body, -kart.driftYawVis);
-        mat4RotateX(body, kart.pitchVis);
-        mat4RotateZ(body, kart.rollVis);
+        if (isPlayer) {
+          mat4RotateY(body, -player.driftYawVis);
+          mat4RotateX(body, player.pitchVis);
+          mat4RotateZ(body, player.rollVis);
+        }
 
-        function drawLocal(base, px, py, pz, sx, sy, sz, rx = 0, ry = 0, rz = 0, col = COL_DARK, emissive = 0) {
+        function local(base, px, py, pz, sx, sy, sz, rx = 0, col = COL_DARK, emissive = 0) {
           const m = new Float32Array(base);
           mat4Translate(m, px, py, pz);
-          if (ry) mat4RotateY(m, ry);
           if (rx) mat4RotateX(m, rx);
-          if (rz) mat4RotateZ(m, rz);
           mat4Scale(m, sx, sy, sz);
           drawBox(m, col, emissive);
         }
 
-        // Chassis & details
-        drawLocal(body, 0, 0.45, 0, 1.45, 0.42, 2.45, 0, 0, 0, COL_BODY);
-        drawLocal(body, 0, 0.38, 1.32, 1.1, 0.24, 0.5, 0, 0, 0, COL_DARK);
-        drawLocal(body, 0, 0.80, -0.35, 0.75, 0.55, 0.35, 0, 0, 0, COL_DARK);
-        drawLocal(body, 0, 1.05, -1.18, 1.4, 0.12, 0.35, 0, 0, 0, COL_DARK);
-        drawLocal(body, -0.45, 0.82, -1.15, 0.1, 0.4, 0.12, 0, 0, 0, COL_DARK);
-        drawLocal(body, 0.45, 0.82, -1.15, 0.1, 0.4, 0.12, 0, 0, 0, COL_DARK);
+        local(body, 0, 0.45, 0, 1.45, 0.42, 2.45, 0, bodyColor);
+        local(body, 0, 0.38, 1.32, 1.1, 0.24, 0.5, 0, COL_DARK);
+        local(body, 0, 0.80, -0.35, 0.75, 0.55, 0.35, 0, COL_DARK);
+        local(body, 0, 1.05, -1.18, 1.4, 0.12, 0.35, 0, COL_DARK);
+        local(body, -0.45, 0.82, -1.15, 0.1, 0.4, 0.12, 0, COL_DARK);
+        local(body, 0.45, 0.82, -1.15, 0.1, 0.4, 0.12, 0, COL_DARK);
 
-        // Rear drift indicator strips
-        let stripColor = [0.22, 0.24, 0.28];
-        let stripEmissive = 0.0;
-        if (kart.boostTimer > 0) { stripColor = [0.15, 0.90, 1.0]; stripEmissive = 0.9; }
-        else if (kart.driftTier === 2) { stripColor = [1.0, 0.40, 0.05]; stripEmissive = 0.85; }
-        else if (kart.driftTier === 1) { stripColor = [1.0, 0.85, 0.10]; stripEmissive = 0.75; }
-        drawLocal(body, -0.5, 0.52, -1.26, 0.32, 0.14, 0.08, 0, 0, 0, stripColor, stripEmissive);
-        drawLocal(body, 0.5, 0.52, -1.26, 0.32, 0.14, 0.08, 0, 0, 0, stripColor, stripEmissive);
-
-        // Wheels (octagonal look achieved via spinning cube pairs)
-        const wheelPositions = [
-          { x: -0.82, y: 0.35, z: 0.85, r: 0.58, w: 0.30, front: true },
-          { x:  0.82, y: 0.35, z: 0.85, r: 0.58, w: 0.30, front: true },
-          { x: -0.86, y: 0.38, z: -0.85, r: 0.64, w: 0.38, front: false },
-          { x:  0.86, y: 0.38, z: -0.85, r: 0.64, w: 0.38, front: false },
-        ];
-        for (const wp of wheelPositions) {
-          const wBase = new Float32Array(root);
-          mat4Translate(wBase, wp.x, wp.y, wp.z);
-          if (wp.front) mat4RotateY(wBase, -kart.frontSteerVis);
-          drawLocal(wBase, 0, 0, 0, wp.w, wp.r, wp.r, kart.wheelSpin, 0, 0, COL_WHEEL);
-          drawLocal(wBase, 0, 0, 0, wp.w, wp.r, wp.r, kart.wheelSpin + Math.PI * 0.25, 0, 0, COL_WHEEL);
+        if (isPlayer) {
+          let stripColor = [0.22, 0.24, 0.28], em = 0;
+          if (player.boostTimer > 0) { stripColor = [0.15, 0.9, 1.0]; em = 0.9; }
+          else if (player.driftTier === 2) { stripColor = [1.0, 0.4, 0.05]; em = 0.85; }
+          else if (player.driftTier === 1) { stripColor = [1.0, 0.85, 0.1]; em = 0.75; }
+          local(body, -0.5, 0.52, -1.26, 0.32, 0.14, 0.08, 0, stripColor, em);
+          local(body, 0.5, 0.52, -1.26, 0.32, 0.14, 0.08, 0, stripColor, em);
         }
+
+        const wheels = [
+          [-0.82, 0.35, 0.85, 0.58, 0.30, true],
+          [ 0.82, 0.35, 0.85, 0.58, 0.30, true],
+          [-0.86, 0.38, -0.85, 0.64, 0.38, false],
+          [ 0.86, 0.38, -0.85, 0.64, 0.38, false],
+        ];
+        for (const [wx, wy, wz, wr, ww, front] of wheels) {
+          const wBase = new Float32Array(root);
+          mat4Translate(wBase, wx, wy, wz);
+          if (isPlayer && front) mat4RotateY(wBase, -player.frontSteerVis);
+          const spin = isPlayer ? player.wheelSpin : 0;
+          local(wBase, 0, 0, 0, ww, wr, wr, spin, COL_WHEEL);
+          local(wBase, 0, 0, 0, ww, wr, wr, spin + Math.PI * 0.25, COL_WHEEL);
+        }
+      }
+
+      function drawDummyHealthBar() {
+        const pct = dummy.hp / MAX_HP;
+        const barColor = pct > 0.5 ? [0.22, 0.85, 0.35] : (pct > 0.25 ? [1.0, 0.78, 0.15] : [0.95, 0.22, 0.18]);
+        const yawToCam = Math.atan2(cam.x - dummy.x, cam.z - dummy.z);
+
+        const bg = mat4Identity(new Float32Array(16));
+        mat4Translate(bg, dummy.x, dummy.y + 1.9, dummy.z);
+        mat4RotateY(bg, yawToCam);
+        mat4Scale(bg, 1.92, 0.28, 0.06);
+        drawBox(bg, [0.12, 0.13, 0.16], 0.5);
+
+        const fullW = 1.8;
+        const curW = Math.max(0.01, fullW * pct);
+        const fill = mat4Identity(new Float32Array(16));
+        mat4Translate(fill, dummy.x, dummy.y + 1.9, dummy.z);
+        mat4RotateY(fill, yawToCam);
+        mat4Translate(fill, (fullW - curW) * 0.5, 0, 0.04);
+        mat4Scale(fill, curW, 0.18, 0.06);
+        drawBox(fill, barColor, 0.9);
       }
 
       function resize() {
@@ -849,8 +1067,7 @@
         const w = Math.floor(window.innerWidth * dpr);
         const h = Math.floor(window.innerHeight * dpr);
         if (canvas.width !== w || canvas.height !== h) {
-          canvas.width = w;
-          canvas.height = h;
+          canvas.width = w; canvas.height = h;
           gl.viewport(0, 0, w, h);
         }
       }
@@ -874,17 +1091,42 @@
 
         const aspect = canvas.width / Math.max(1, canvas.height);
         mat4Perspective(projMatrix, (cam.fov * Math.PI) / 180, aspect, 0.2, 220);
-        const lookX = kart.x + Math.sin(kart.yaw) * 2.4;
-        const lookY = kart.y + 1.15;
-        const lookZ = kart.z + Math.cos(kart.yaw) * 2.4;
+        const lookX = player.x + Math.sin(player.yaw) * 2.4;
+        const lookY = player.y + 1.15;
+        const lookZ = player.z + Math.cos(player.yaw) * 2.4;
         mat4LookAt(viewMatrix, [cam.x, cam.y, cam.z], [lookX, lookY, lookZ], [0, 1, 0]);
         mat4Multiply(vpMatrix, projMatrix, viewMatrix);
 
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        for (const box of arenaBoxes) {
-          drawBox(box.m, box.c, 0);
+        for (const box of arenaBoxes) drawBox(box.m, box.c, 0);
+
+        if (player.alive) drawKartModel(player.x, player.y, player.z, player.yaw, COL_BODY, true);
+        if (dummy.alive) {
+          drawKartModel(dummy.x, dummy.y, dummy.z, dummy.yaw, COL_DUMMY, false);
+          drawDummyHealthBar();
         }
-        renderKart();
+
+        for (const p of projectiles) {
+          const sx = p.isRocket ? 0.34 : 0.16;
+          const sz = p.isRocket ? 1.05 : 0.72;
+          const col = p.isRocket ? [0.95, 0.35, 0.12] : [1.0, 0.90, 0.30];
+          drawBox(makeBoxMatrix(p.x, p.y, p.z, sx, sx, sz, 0, p.yaw, 0), col, 0.85);
+        }
+
+        const pulse = 0.5 + 0.5 * Math.sin(now * 0.014);
+        for (const m of mines) {
+          drawBox(makeBoxMatrix(m.x, m.y, m.z, 0.95, 0.22, 0.95), COL_DARK, 0);
+          const bCol = m.armed ? [0.5 + 0.5 * pulse, 0.08, 0.06] : [0.95, 0.72, 0.10];
+          drawBox(makeBoxMatrix(m.x, m.y + 0.20, m.z, 0.34, 0.20, 0.34), bCol, 0.9);
+        }
+
+        for (const ex of explosions) {
+          const t = Math.min(1, ex.elapsed / ex.duration);
+          const eased = 1 - (1 - t) * (1 - t);
+          const s = 0.6 + (ex.radius * 1.4 - 0.6) * eased;
+          const col = [1.0, 0.85 - 0.65 * t, 0.25 - 0.20 * t];
+          drawBox(makeBoxMatrix(ex.x, ex.y, ex.z, s, s, s, t * 1.2, t * 2.0, 0), col, 0.95);
+        }
 
         requestAnimationFrame(frame);
       }
